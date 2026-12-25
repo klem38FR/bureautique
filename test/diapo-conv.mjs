@@ -1,0 +1,5 @@
+// Fichier importé : changer décor, thème, format ; ouvrir un fichier par-dessus un document
+import {open,close,shot,blob} from '../tools/t.mjs';
+const {page,errors}=await open();const w=t=>page.waitForTimeout(t);await page.evaluate(()=>T.newDoc('diapo','cours'));await w(500);
+const [f]=await Promise.all([page.waitForEvent('filechooser'),page.evaluate(()=>{T.pickOpen('diapo')})]);await f.setFiles(process.argv[2]);await page.waitForFunction(()=>!T.apps.diapo.x.D||T.apps.diapo.x.D.layouts);await w(500);await page.evaluate(()=>T.apps.diapo.x.goTo(1));await w(400);await shot(page,'diapo/c-1.png');
+await page.evaluate(()=>T.apps.diapo.io.setDecor(2));await w(600);await shot(page,'diapo/c-2.png');await page.evaluate(()=>T.apps.diapo.io.setSize(16/9));await w(500);await page.evaluate(()=>T.tab('theme'));await w(50);await page.click('#tools [title="Thèmes"]');await page.click('.di-th [title="Nuit"]');await w(700);await shot(page,'diapo/c-3.png');await blob(page,'pptx','out/diapo/conv.pptx');await page.evaluate(()=>{for(let i=0;i<4;i++)T.apps.diapo.undo()});await w(500);await shot(page,'diapo/c-4.png');console.log(errors);await close();

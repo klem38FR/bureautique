@@ -1,0 +1,2 @@
+import {open,close,shot} from '../tools/t.mjs';const {page,errors}=await open();await shot(page,'home.png');
+console.log(await page.evaluate(async()=>{await T.store.put({id:'a',app:'pdf',name:'x',updated:1,data:{k:1}});await T.store.putFile('a','src',new Blob(['abc']));const r=[await T.store.list(),await T.store.get('a'),(await T.store.getFile('a','src')).size];await T.store.del('a');return JSON.stringify([...r,await T.store.list(),await T.store.getFile('a','src')??null])}),errors);await close();

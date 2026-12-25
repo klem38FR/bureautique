@@ -1,0 +1,52 @@
+/* Trame - PDF. Toutes les coordonnées internes d'une page sont en points ; .pd-in porte la seule transformation (zoom, rotation, recadrage). */
+.pdf .pd-scroll{position:absolute;top:0;right:0;bottom:0;left:0;overflow:auto;outline:0}
+.pdf .pd-doc{position:relative}
+.pdf .pd-page{position:absolute;background:#fff;overflow:hidden;outline:1px solid #b4bfba}
+.pdf .pd-page canvas{position:absolute;display:block}
+.pdf .pd-in{position:absolute;left:0;top:0;transform-origin:0 0}
+.pdf .pd-in>div,.pdf .pd-in>svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.pdf .pd-in>svg{pointer-events:none;overflow:visible}
+.pdf .pd-in>svg .o,.pdf .pd-in>svg .h{pointer-events:all}
+.pdf .pd-text{line-height:1;cursor:default;-webkit-user-select:text;user-select:text}
+.pdf .pd-text span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
+.pdf .pd-text span::selection{background:rgba(48,70,200,.32);color:transparent}
+.pdf .pd-form{pointer-events:none}
+.pdf .pd-form>*{position:absolute;pointer-events:auto;margin:0;border:0;border-radius:0;background:rgba(48,70,200,.1);color:#000;padding:0 2px;font-family:Arial,"Liberation Sans",sans-serif;outline-offset:0;resize:none}
+.pdf .pd-form>*:focus{background:#fff;outline:1px solid #3046c8}
+.pdf .pd-form input[type=checkbox],.pdf .pd-form input[type=radio]{cursor:pointer}
+.pdf .pd-form [disabled]{background:none;opacity:1}
+.pdf .pd-link{position:absolute;pointer-events:auto;cursor:pointer;border-radius:1px}
+.pdf .pd-link:hover{background:rgba(48,70,200,.14)}
+.pdf .o{cursor:move}
+.pdf .pd-hand{cursor:grab}.pdf .pd-hand .pd-in{pointer-events:none}
+.pdf .pd-draw .pd-page,.pdf .pd-draw .pd-text span,.pdf .pd-draw .o{cursor:crosshair}
+.pdf .pd-draw .pd-form,.pdf .pd-draw .pd-link{pointer-events:none}
+.pdf .pd-draw{touch-action:none}
+.pdf .pd-mark .pd-page,.pdf .pd-mark .o{cursor:text}
+.pdf .pd-edit{position:absolute;margin:0;border:0;padding:0;background:#fff;outline:1px dashed #74306b;resize:none;overflow:hidden;line-height:1.2;white-space:pre-wrap;overflow-wrap:break-word;color:#000}
+.pdf .pd-wait{position:absolute;left:0;right:0;top:40%;text-align:center;color:var(--ink2)}
+.pdf.dark .pd-scroll,.pdf:fullscreen .pd-scroll{background:#22282a}
+.pdf.dark .pd-page{background:#1c1c1c;outline-color:#444}
+.pdf .pd-org{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--bg);z-index:5}
+/* Vignettes (volet et vue Organiser) */
+.pd-th{position:relative;overflow:auto;outline:0;height:100%}
+.pd-th>div{position:relative}
+.pd-cell{position:absolute;text-align:center;font-size:12px;color:var(--ink2);cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:3px;padding-top:5px}
+.pd-cell:hover{background:var(--hover)}.pd-cell.on{background:var(--soft);color:var(--app);font-weight:600}
+.pd-cell.cur .pd-ph{outline:2px solid var(--app)}
+.pd-ph{display:block;margin:0 auto 2px;background:#fff;outline:1px solid #a9b4af;position:relative;overflow:hidden}
+.pd-ph canvas{width:100%;height:100%;display:block}
+.pd-ins{position:absolute;width:3px;background:var(--app);z-index:3}
+.pd-tree button{display:block;width:100%;text-align:left;padding:3px 4px;border-radius:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-tree button:hover,.pd-list button:hover{background:var(--hover)}
+.pd-list button{display:block;width:100%;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.pd-list button.on{background:var(--soft)}
+.pd-list b{color:var(--app)}
+.pd-tabs{display:flex;gap:2px;margin-bottom:6px}.pd-tabs button{flex:1;height:26px;border-radius:3px;display:grid;place-items:center}.pd-tabs button:hover{background:var(--hover)}.pd-tabs button[aria-pressed=true]{background:var(--soft);color:var(--app)}
+.pd-side{display:flex;flex-direction:column;height:100%}.pd-side>.pd-b{flex:1;min-height:0;overflow:auto}
+.pd-files{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:3px;margin:8px 0}
+.pd-files>div{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-left:8px}.pd-files span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-pad{border:1px solid var(--line);background:#fff;width:100%;height:170px;touch-action:none;cursor:crosshair;display:block}
+.pd-sigs{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.pd-sigs button{border:1px solid var(--line);border-radius:3px;background:#fff;color:#17211e;padding:4px 10px;font-size:24px;min-height:44px}.pd-sigs button.on{border-color:var(--app);outline:1px solid var(--app)}
+.pd-print{display:none}
+@media print{.pdf .pd-scroll,.pdf .pd-org{display:none!important}.pd-print{display:block}.pd-print img{display:block;width:100vw;height:auto;max-height:100vh;object-fit:contain;break-after:page;page-break-after:always}.pd-print img:last-child{break-after:auto;page-break-after:auto}}

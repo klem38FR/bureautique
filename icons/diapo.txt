@@ -1,0 +1,7 @@
+bold italic underline strikethrough baseline highlighter paint-bucket paintbrush align-left align-center align-right align-justify
+list list-ordered indent-increase indent-decrease link send type image crop shapes
+layout-template layout-grid layout-list panel-bottom panel-left panel-right rotate-cw group ungroup layers bring-to-front send-to-back lock lock-open magnet grid3-x3 ruler replace
+play monitor timer pen eraser circle square wand-sparkles sparkles eye eye-off presentation projector sun moon star heart users user lightbulb target rocket calendar map-pin phone mail globe shield check circle-check triangle-alert clock book-open camera leaf zap award key flag briefcase gift trending-up thumbs-up settings
+align-start-vertical align-center-vertical align-end-vertical align-start-horizontal align-center-horizontal align-end-horizontal align-horizontal-space-around align-vertical-space-around
+between-vertical-start ratio sticky-note smile table-cells-merge table-cells-split arrow-up-to-line arrow-down-to-line fold-vertical arrow-right maximize scaling notebook-text flip-horizontal-2 flip-vertical-2 a-large-small
+droplet

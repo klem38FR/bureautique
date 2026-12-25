@@ -1,0 +1,8 @@
+clipboard-paste scissors copy paintbrush bold italic underline strikethrough baseline highlighter paint-bucket
+align-left align-center align-right align-justify image table-2 chart-column shapes link search send
+superscript subscript remove-formatting case-sensitive list list-ordered list-checks list-tree indent-increase indent-decrease
+arrow-up-down pilcrow file text-quote heading separator-horizontal book-open footprints message-square-plus message-square
+omega sigma calendar bookmark panel-top panel-bottom columns-2 ruler palette square-dashed file-digit hash
+rows-3 rows-2 table-cells-merge table-cells-split table-properties trash-2 arrow-down-a-z grid-2-x-2 between-horizontal-start between-vertical-start
+spell-check languages maximize eye list-collapse replace scan-text crop align-vertical-justify-center align-vertical-justify-start wrap-text
+square-pen type settings-2 refresh-cw rectangle-vertical rectangle-horizontal notebook-text letter-text chart-pie image-plus captions zoom-in sparkles calculator fold-horizontal file-minus

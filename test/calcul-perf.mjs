@@ -1,0 +1,28 @@
+// 50 000 lignes x 10 colonnes, CPU ralenti : node test/calcul-perf.mjs [cpu]
+import {open,close,shot,blob} from '../tools/t.mjs';import fs from 'fs';
+const cpu=+(process.argv[2]||12),{page,errors,ctx}=await open({cpu});
+const T0=async(n,f,a)=>{const t=await page.evaluate(f,a);console.log(n.padEnd(34),typeof t==='number'?Math.round(t*10)/10+' ms':t);return t};
+const cdp=await ctx.newCDPSession(page);const mem=async n=>{await cdp.send('HeapProfiler.collectGarbage');const m=await page.evaluate(()=>performance.memory.usedJSHeapSize);console.log(n.padEnd(34),(await cdp.send('Runtime.getHeapUsage')).usedSize/1048576|0,'Mo')};
+await page.evaluate(()=>T.newDoc('calcul'));await page.waitForTimeout(800);await mem('mémoire classeur vide');
+await T0('remplissage + 1er calcul',()=>{const C=T.calcul,fx=T.fx,s=C.sh,R=['Nord','Sud','Est','Ouest'],P=Array.from({length:40},(_,i)=>'Produit '+(i+1));const t=performance.now();C.act(()=>{['N°','Date','Région','Produit','Qté','Prix','Total','Part','Cumul','Région total'].forEach((h,c)=>fx.setV(s,0,c,h));const F=(c,x)=>fx.formula(x,{sh:s,r:1,c}),f6=F(6,'=E2*F2'),f7=F(7,'=G2/SUM(G$2:G$50001)'),f8=F(8,'=G2+N(I1)'),f9=F(9,'=SUMIF(C$2:C$50001,C2,G$2:G$50001)');const d=fx.intern(C.book,{nf:'dd/mm/yyyy'}),e=fx.intern(C.book,{nf:'#,##0.00'});for(let r=1;r<=50000;r++){fx.setV(s,r,0,r);fx.setV(s,r,1,45000+r%900);fx.setV(s,r,2,R[r%4]);fx.setV(s,r,3,P[r*7%40]);fx.setV(s,r,4,r%13+1);fx.setV(s,r,5,r%97+.5);fx.setF(s,r,6,f6);fx.setF(s,r,7,f7);fx.setF(s,r,8,f8);fx.setF(s,r,9,f9);fx.setS(s,r,1,d);fx.setS(s,r,6,e)}});return performance.now()-t});
+await page.waitForTimeout(4000);await mem('mémoire 500 000 cellules');
+const frame=`new Promise(r=>requestAnimationFrame(()=>{const t=performance.now();setTimeout(()=>r(performance.now()-t),0)}))`;
+await T0('dessin complet (moyenne 20)',async()=>{let t=0;for(let i=0;i<20;i++){T.calcul.sh.view.y=i*7000;T.calcul.draw();t+=await new Promise(r=>requestAnimationFrame(()=>{const a=performance.now();setTimeout(()=>r(performance.now()-a),0)}))}return t/20});
+const key=async(n,k)=>{await page.evaluate(()=>{window.L=[];window.kd=e=>{const t=performance.now();requestAnimationFrame(()=>setTimeout(()=>L.push(performance.now()-t),0))};addEventListener('keydown',kd,true)});for(let i=0;i<12;i++){await page.keyboard.press(k);await page.waitForTimeout(60)}const l=await page.evaluate(()=>{removeEventListener('keydown',kd,true);return L});console.log(n.padEnd(34),(l.reduce((a,b)=>a+b,0)/l.length).toFixed(0)+' ms (max '+Math.max(...l).toFixed(0)+')')};
+await key('flèche bas',"ArrowDown");await key('frappe dans une cellule','a');await page.keyboard.press('Escape');
+await T0('saisie (K2, sans dépendant)',()=>{const C=T.calcul,t=performance.now();C.act(()=>T.fx.input(C.sh,1,10,'5'));return performance.now()-t});
+await T0('modif. du dernier prix',()=>{const C=T.calcul,t=performance.now();C.act(()=>T.fx.input(C.sh,50000,5,'7'));return performance.now()-t});
+await T0('modif. du 1er prix (150 000 rec.)',()=>{const C=T.calcul,t=performance.now();C.act(()=>T.fx.input(C.sh,1,5,'8'));return performance.now()-t});
+await T0('annuler',()=>{const t=performance.now();T.apps.calcul.undo();return performance.now()-t});
+await T0('tri par produit',()=>{const C=T.calcul,t=performance.now();C.doSort({r1:1,c1:0,r2:50000,c2:9},[[3,1],[5,-1]]);return performance.now()-t});
+await T0('filtre région',()=>{const C=T.calcul,t=performance.now();C.act(()=>C.meta(C.sh,'filter',{rg:{r1:0,c1:0,r2:50000,c2:9},cols:{2:{vals:['Nord']}}}));T.apps.calcul.ribbon[0];return performance.now()-t});
+await T0('insertion de ligne',()=>{const C=T.calcul,t=performance.now();C.act(()=>T.fx.shift(C.sh,'r',10,1));return performance.now()-t});T0;
+await T0('copie auto. (serialize + clone)',()=>{const t=performance.now();structuredClone(T.apps.calcul.serialize());return performance.now()-t});await T0('copie auto. suivante',()=>{const t=performance.now();structuredClone(T.apps.calcul.serialize());return performance.now()-t});
+await mem('mémoire après actions');
+await T0('export xlsx',async()=>{const t=performance.now();window.X=await T.apps.calcul.exportAs('xlsx');return performance.now()-t});console.log('taille',await page.evaluate(()=>X.size/1e6|0),'Mo');
+await T0('export csv',async()=>{const t=performance.now();window.Y=await T.apps.calcul.exportAs('csv');return performance.now()-t});
+await page.evaluate(()=>T.home());await page.waitForTimeout(1500);await mem('mémoire accueil');
+await T0('ouverture xlsx',async()=>{const t=performance.now();await T.openFile(new File([X],'g.xlsx'));await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));return performance.now()-t});await page.waitForTimeout(6000);
+console.log(await page.evaluate(()=>[T.fx.show(T.calcul.sh,50001,8),T.fx.editText(T.calcul.sh,50001,9)]));await shot(page,'calcul/perf.png');await mem('mémoire après ouverture');
+await T0('ouverture csv',async()=>{const t=performance.now();await T.openFile(new File([Y],'g.csv'));await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));return performance.now()-t});
+console.log(errors);await close();
