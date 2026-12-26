@@ -1,4 +1,4 @@
-/* Trame - Diapo : présentations.
+/* Bureautique - Diapo : présentations.
    Données immuables : toute modification crée un nouvel état D qui partage les objets inchangés.
    L'annulation garde donc des références (différences) et le rendu ne touche que ce qui a changé de référence.
    D = {v,w,h,themeId,theme?,decor,layouts?:[importées],footer,slides:[{id,layout,bg?,objs,notes,hidden?,sec?,tr?,nf?}]}
@@ -250,7 +250,8 @@ const fitIn = (h, s, all) => { const L = layOf(s); for (const o of s.objs) if ((
 /* ---------- Vignettes et trieuse : lignes virtualisées, rendu à temps perdu ---------- */
 const strip = { items: new Map(), pos: [], q: null };
 const TH = 108;
-const geom = () => { const g = view === 'sort', w = g ? 176 : TH, cw = ui.l.clientWidth, n = g ? Math.max(1, Math.floor((cw - 16) / (w + 30))) : 1, h = Math.round(w * D.h / D.w); return { g, w, n, h, k: w / D.w, cell: g ? w + 30 : cw }; };
+/* Téléphone : les vignettes passent sous la diapo, en grille. */
+const geom = () => { const s = view === 'sort', g = s || T.m, cw = ui.l.clientWidth, w = s && !T.m ? 176 : g ? Math.max(60, Math.floor((cw - 16) / (s ? 2 : 3)) - 30) : TH, n = g ? Math.max(1, Math.floor((cw - 16) / (w + 30))) : 1, h = Math.round(w * D.h / D.w); return { g, w, n, h, k: w / D.w, cell: g ? w + 30 : cw }; };
 const drawStrip = re => {
   if (!ui || view === 'plan') return; const G = geom();
   if (re || strip.pos.length !== D.slides.length || strip.g !== G.g + '|' + G.n + G.h || strip.sl !== D.slides) {
@@ -379,7 +380,7 @@ const stageDown = e => {
   if (place1 && e.button === 0) { e.preventDefault(); return drawNew(e); }
   if (ins && e.button === 0) { e.preventDefault(); select([ins.closest('.o').dataset.id]); return { table: () => T.menu(ins, [{ label: '3 x 3', run: () => insTable(3, 3) }, { label: '4 x 4', run: () => insTable(4, 4) }, { label: '5 x 3', run: () => insTable(5, 3) }, { label: '6 x 5', run: () => insTable(6, 5) }]), chart: insChart, image: insImage }[ins.dataset.ins](); }
   const x = t.closest('.ob'), id = x?.dataset.id;
-  if (!id) { if (e.button === 2) { select([]); return; } e.preventDefault(); ui.c.focus({ preventScroll: true }); if (!e.shiftKey) select([]); return band(e); }
+  if (!id) { if (e.button === 2) { select([]); return; } e.preventDefault(); ui.c.focus({ preventScroll: true }); if (!e.shiftKey) select([]); return e.pointerType === 'touch' ? 0 : band(e); }
   const o = byId(id), g = grp(id), was = sel.includes(id), td = t.closest('td');
   if (e.button === 2) { if (!was) select(g); return; }
   if (e.ctrlKey || e.shiftKey) { e.preventDefault(); ui.c.focus({ preventScroll: true }); if (!(e.ctrlKey && was)) { const add = !was; if (add) select([...new Set([...sel, ...g])]); else if (e.shiftKey) { select(sel.filter(i => !g.includes(i))); return; } } return moveDrag(e, () => e.ctrlKey && was && select(sel.filter(i => !g.includes(i)))); }
@@ -673,7 +674,7 @@ const app = {
     { keys: 'Ctrl+Maj+>', label: 'Agrandir le texte', run: () => stepZ(1) }, { keys: 'Ctrl+<', label: 'Réduire le texte', run: () => stepZ(-1) }, { keys: 'Ctrl+G', label: 'Grouper', run: group }, { keys: 'Ctrl+Maj+G', label: 'Dégrouper', run: ungroup }, { keys: 'Ctrl+Maj+ArrowUp', label: 'Premier plan', run: () => order('front') }, { keys: 'Ctrl+Maj+ArrowDown', label: 'Arrière-plan', run: () => order('back') }, { keys: 'Ctrl+F', label: 'Rechercher et remplacer', run: () => openPane('Rechercher', 'find') }, { keys: 'Ctrl+H', label: 'Remplacer', run: () => T.paneTitle !== 'Rechercher' && openPane('Rechercher', 'find') }, { keys: 'Ctrl+Maj+F', label: 'Volet Format', run: () => openPane('Format', 'format') },
     { keys: 'Ctrl+Entrée', label: 'Zone de texte suivante' }, { keys: 'Tab', label: 'Objet suivant, ou niveau de puce' }, { keys: 'Flèches', label: 'Déplacer (Ctrl : au pixel)' }, { keys: 'Alt', label: 'Glisser sans repères' }, { keys: 'Ctrl+glisser', label: 'Copier un objet' }, { keys: 'P', label: 'Diaporama : mode présentateur' }, { keys: 'B / W', label: 'Diaporama : écran noir / blanc' }, { keys: 'L / D / E', label: 'Diaporama : laser, stylo, effacer' }],
   setZoom(z) { fitted = false; Z = app.zoom = clamp(z, .1, 4); ensureStage(); drawSel(); },
-  fit() { if (!ui || !D) return; const w = ui.c.clientWidth - 36, h = ui.c.clientHeight - 40; Z = app.zoom = clamp(Math.min(w / D.w, h / D.h), .1, 4); fitted = true; ensureStage(); drawSel(); },
+  fit() { if (!ui || !D) return; const w = ui.c.clientWidth - (T.m ? 16 : 36), h = ui.c.clientHeight - (T.m ? 24 : 40); Z = app.zoom = clamp(Math.min(w / D.w, h / D.h), .1, 4); fitted = true; ensureStage(); drawSel(); },
   resize() { if (!ui || !D) return; if (fitted) app.fit(); drawStrip(); }, focus() { (view === 'normal' ? ed ? ed.host : ui?.c : ui?.l)?.focus({ preventScroll: true }); },
   undo() { travel(H.u, H.r); }, redo() { travel(H.r, H.u); }, canUndo: () => H.u.length > 0 || !!ed?.dirty, canRedo: () => H.r.length > 0, themeId: () => D?.themeId || 'trame',
   mount, unmount, load, serialize: () => { flushEd(); plan?.save(); const used = usedImgs(D), imgs = {}; for (const id of used) { const i = IM.get(id); if (i) imgs[id] = { blob: i.blob, w: i.w, h: i.h }; } return { ...D, imgs }; },
@@ -702,7 +703,7 @@ const onKey = e => {
 };
 function mount(root) {
   if (!document.getElementById('di-css')) document.head.append(el('style', { id: 'di-css', text: SLCSS })); const g = el('div', { class: 'di-g' }), s = el('div', { class: 'di-sel' });
-  ui = { l: el('div', { class: 'di-l', tabindex: '0', 'aria-label': 'Diapos' }), lc: el('div', { class: 'di-lc' }), c: el('div', { class: 'di-c', tabindex: '-1', 'aria-label': 'Diapo' }), w: el('div', { class: 'di-wr' }), n: el('textarea', { class: 'di-n', placeholder: 'Notes de l\'orateur', 'aria-label': 'Notes de l\'orateur' }), o: el('div', { class: 'di-o' + (pref.grid ? ' grid' : '') }, s, g), g, sel: s, p: el('div', { class: 'di-p', tabindex: '-1' }), r: el('div', { class: 'di-root v-normal' }) }; if (pref.notes == null) pref.notes = innerHeight > 620; ui.r.classList.toggle('nt', pref.notes);
+  ui = { l: el('div', { class: 'di-l', tabindex: '0', 'aria-label': 'Diapos' }), lc: el('div', { class: 'di-lc' }), c: el('div', { class: 'di-c', tabindex: '-1', 'aria-label': 'Diapo' }), w: el('div', { class: 'di-wr' }), n: el('textarea', { class: 'di-n', placeholder: 'Notes de l\'orateur', 'aria-label': 'Notes de l\'orateur' }), o: el('div', { class: 'di-o' + (pref.grid ? ' grid' : '') }, s, g), g, sel: s, p: el('div', { class: 'di-p', tabindex: '-1' }), r: el('div', { class: 'di-root v-normal' }) }; if (pref.notes == null) pref.notes = innerHeight > 620 && !T.m; ui.r.classList.toggle('nt', pref.notes);
   host = el('div', { class: 'di-s' }); view = 'normal'; ui.l.append(ui.lc); ui.w.append(host, ui.o); ui.c.append(ui.w); ui.r.append(ui.l, el('div', { class: 'di-m' }, ui.c, ui.n), ui.p); root.append(ui.r);
   const on = (t, n, f, o) => { t.addEventListener(n, f, o); off.push(() => t.removeEventListener(n, f, o)); };
   on(ui.l, 'pointerdown', stripDown); on(ui.l, 'dblclick', e => view === 'sort' && e.target.closest('.di-t') && setView('normal')); let sr = 0; on(ui.l, 'scroll', () => { if (!sr) sr = requestAnimationFrame(() => { sr = 0; drawStrip(); }); }, { passive: true });

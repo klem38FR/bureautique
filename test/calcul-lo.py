@@ -1,4 +1,4 @@
-# Compare les valeurs calculées par Trame à un recalcul complet de LibreOffice, et vérifie la lecture par openpyxl.
+# Compare les valeurs calculées par Bureautique à un recalcul complet de LibreOffice, et vérifie la lecture par openpyxl.
 # python3 -I test/calcul-lo.py out/calcul/x.xlsx ...
 import sys,re,zipfile,subprocess,os,datetime,shutil
 import openpyxl

@@ -1,4 +1,4 @@
-/* Trame - graphiques partagés : rendu SVG à l'écran, XML natif Office à l'export, éditeur commun.
+/* Bureautique - graphiques partagés : rendu SVG à l'écran, XML natif Office à l'export, éditeur commun.
    spec = {type:'col'|'bar'|'stack'|'line'|'area'|'pie'|'donut'|'scatter', title, cats:[...], series:[{name,values:[...],color?,ref?,nameRef?}], catRef?, legend:true, labels:false, xTitle, yTitle, themeId, colors?:['#..']} */
 {
 const TYPES = [['col', 'Histogramme', 'chart-column'], ['stack', 'Histogramme empilé', 'chart-column-stacked'], ['bar', 'Barres', 'chart-bar'], ['line', 'Courbes', 'chart-line'], ['area', 'Aires', 'chart-area'], ['pie', 'Secteurs', 'chart-pie'], ['donut', 'Anneau', 'circle-dashed'], ['scatter', 'Nuage de points', 'chart-scatter']].map(([id, name, icon]) => ({ id, name, icon }));

@@ -1,4 +1,4 @@
-/* Trame - Diapo : espace de travail, volets, diaporama, impression */
+/* Bureautique - Diapo : espace de travail, volets, diaporama, impression */
 .diapo .di-root{position:absolute;top:0;right:0;bottom:0;left:0;display:flex}
 .diapo .di-l{width:150px;flex:none;overflow-y:scroll;overflow-x:hidden;background:var(--panel2);border-right:1px solid var(--line);outline:0;user-select:none}
 .diapo .di-lc{position:relative}
@@ -58,3 +58,8 @@
 /* Impression */
 .di-print{position:absolute;left:0;top:0;visibility:hidden}.di-pg{position:relative;overflow:hidden;background:#fff;color:#111}.di-pi{position:absolute;overflow:hidden;contain:strict}.di-pi.br{outline:1px solid #999}.di-pn{position:absolute;left:45px;right:45px;white-space:pre-wrap;font-size:14px;line-height:1.5}.di-pg small{position:absolute}
 @media print{.diapo .di-root{display:none!important}.di-print{position:static;visibility:visible}.di-pg{break-after:page}.di-pg:last-child{break-after:auto}}
+.tc .diapo .di-h{width:18px;height:18px;margin:-9px}.tc .diapo .di-h::after{top:-13px;right:-13px;bottom:-13px;left:-13px}.tc .diapo .di-h.rot{top:-34px}
+.tc .diapo .di-h,.tc .diapo .di-cl,.tc .diapo .di-s .ob,.tc .diapo .put{touch-action:none}
+.m .diapo .v-normal{flex-direction:column-reverse}.m .diapo .v-normal .di-l{width:auto;height:36%;border:0;border-top:1px solid var(--line)}.m .diapo .di-c{padding:12px 8px}
+.m .di-th{grid-template-columns:repeat(2,1fr)}.m .di-lay{grid-template-columns:repeat(2,1fr);max-height:none}.m .di-grid{grid-template-columns:repeat(8,1fr)}.m .di-grid button{width:auto;height:34px}.m .di-ico{grid-template-columns:repeat(6,1fr)}
+@media(max-height:480px){.m .diapo .v-normal .di-l{display:none}}

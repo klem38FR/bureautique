@@ -1,4 +1,4 @@
-/* Trame Calcul - moteur sans DOM : références, analyseur, compilation en fermetures, graphe implicite, recalcul, formats, modèle de feuille.
+/* Bureautique Calcul - moteur sans DOM : références, analyseur, compilation en fermetures, graphe implicite, recalcul, formats, modèle de feuille.
    Une formule est un « gabarit » partagé : ses références relatives sont des décalages, donc 50 000 formules recopiées = un seul objet.
    Les cellules sont rangées par blocs de 256 lignes d'une colonne : k = {v:[valeurs], s:Uint16Array|null (styles), f:[gabarits]|null, d:état de calcul, j:copie sérialisée}. */
 {

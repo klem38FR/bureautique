@@ -1,0 +1,14 @@
+layout-grid
+scan-line
+scan
+camera
+images
+share-2
+rotate-cw
+frame
+move
+wand-sparkles
+trash-2
+plus
+check
+arrow-left

@@ -1,4 +1,4 @@
-/* Trame - PDF. Toutes les coordonnées internes d'une page sont en points ; .pd-in porte la seule transformation (zoom, rotation, recadrage). */
+/* Bureautique - PDF. Toutes les coordonnées internes d'une page sont en points ; .pd-in porte la seule transformation (zoom, rotation, recadrage). */
 .pdf .pd-scroll{position:absolute;top:0;right:0;bottom:0;left:0;overflow:auto;outline:0}
 .pdf .pd-doc{position:relative}
 .pdf .pd-page{position:absolute;background:#fff;overflow:hidden;outline:1px solid #b4bfba}
@@ -21,7 +21,7 @@
 .pdf .pd-hand{cursor:grab}.pdf .pd-hand .pd-in{pointer-events:none}
 .pdf .pd-draw .pd-page,.pdf .pd-draw .pd-text span,.pdf .pd-draw .o{cursor:crosshair}
 .pdf .pd-draw .pd-form,.pdf .pd-draw .pd-link{pointer-events:none}
-.pdf .pd-draw{touch-action:none}
+.pdf .pd-draw,.pdf .pd-mark,.pdf .pd-hand,.pdf .pd-in>svg .h,.pd-ins{touch-action:none}
 .pdf .pd-mark .pd-page,.pdf .pd-mark .o{cursor:text}
 .pdf .pd-edit{position:absolute;margin:0;border:0;padding:0;background:#fff;outline:1px dashed #74306b;resize:none;overflow:hidden;line-height:1.2;white-space:pre-wrap;overflow-wrap:break-word;color:#000}
 .pdf .pd-wait{position:absolute;left:0;right:0;top:40%;text-align:center;color:var(--ink2)}
@@ -50,3 +50,5 @@
 .pd-sigs{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.pd-sigs button{border:1px solid var(--line);border-radius:3px;background:#fff;color:#17211e;padding:4px 10px;font-size:24px;min-height:44px}.pd-sigs button.on{border-color:var(--app);outline:1px solid var(--app)}
 .pd-print{display:none}
 @media print{.pdf .pd-scroll,.pdf .pd-org{display:none!important}.pd-print{display:block}.pd-print img{display:block;width:100vw;height:auto;max-height:100vh;object-fit:contain;break-after:page;page-break-after:always}.pd-print img:last-child{break-after:auto;page-break-after:auto}}
+.tc .pd-tabs button{height:44px}.tc .pd-list button,.tc .pd-tree button{padding:11px 6px}
+.m .pd-pad{height:200px}

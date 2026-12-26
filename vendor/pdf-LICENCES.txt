@@ -1,4 +1,4 @@
-Composants tiers du module PDF de Trame
+Composants tiers du module PDF de Bureautique
 
 ==============================================================================
 pdf.js 6.2.108 (vendor/pdf.js, vendor/pdf-worker.js) et core-js inclus (MIT, (c) Denis Pushkarev)

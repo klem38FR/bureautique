@@ -1,4 +1,4 @@
-/* Trame - noyau : utilitaires, thèmes, stockage, menus, dialogues, fichiers. */
+/* Bureautique - noyau : utilitaires, thèmes, stockage, menus, dialogues, fichiers. */
 'use strict';
 const T = window.T = { apps: {}, clip: null };
 
@@ -29,10 +29,19 @@ T.keyLabel = k => !k ? '' : T.isMac ? k.replace('Ctrl', '⌘').replace('Maj', '�
 const listeners = {};
 T.on = (n, f) => (listeners[n] ||= []).push(f);
 T.emit = (n, d) => (listeners[n] || []).forEach(f => f(d));
+/* Affichage : T.m = téléphone (barre d'outils en bas, menus en feuilles), T.tc = écran tactile (cibles agrandies). Classes « m » et « tc » sur <html>. */
+{
+  const mqM = matchMedia('(max-width:700px)'), mqT = matchMedia('(pointer:coarse)'), H = document.documentElement.classList;
+  const media = () => { const was = T.m; T.m = mqM.matches; T.tc = mqT.matches; H.toggle('m', T.m); H.toggle('tc', T.tc); if (was !== undefined) T.emit('media'); };
+  media(); for (const q of [mqM, mqT]) q.addEventListener('change', media);
+  /* Clavier virtuel : quand il recouvre la page sans la réduire (iPhone), on réduit nous-mêmes la hauteur. */
+  const vv = window.visualViewport, fit = () => { const k = T.tc && vv.scale < 1.05 && innerHeight - vv.height > 80; document.documentElement.style.setProperty('--vh', k ? vv.height + 'px' : '100%'); if (k) scrollTo(0, 0); };
+  vv?.addEventListener('resize', fit);
+}
 
 /* ---------- Couleurs, thèmes et polices partagés ---------- */
 T.themes = [
-  ['trame', 'Trame', '17211E', 'FFFFFF', '17302B', 'EEF2F0', '3046C8', '08746B', 'C2442A', 'E2A72E', '7A4FB5', '4C93C4', 'Calibri', 'Calibri'],
+  ['trame', 'Bureautique', '17211E', 'FFFFFF', '17302B', 'EEF2F0', '3046C8', '08746B', 'C2442A', 'E2A72E', '7A4FB5', '4C93C4', 'Calibri', 'Calibri'],
   ['encre', 'Encre', '1B1B1F', 'FFFFFF', '23294A', 'F1F2F7', '23294A', '6C7BC4', 'D0587E', 'F0B44C', '4FA3A0', '8B8FA3', 'Georgia', 'Calibri'],
   ['atelier', 'Atelier', '26211D', 'FFFFFF', '5B2333', 'F6F1EC', '8C2F45', 'D98E4A', '4B6858', '2F5D7C', 'B9A44C', '94706A', 'Trebuchet MS', 'Trebuchet MS'],
   ['littoral', 'Littoral', '10262E', 'FFFFFF', '0E4A5E', 'EAF5F7', '0F7C99', 'F2784B', '3FB6A8', 'F5C04A', '2B4F81', '8AA6AE', 'Corbel', 'Corbel'],
@@ -77,7 +86,7 @@ T.fontSizes = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 4
 T.store = (() => {
   const mem = { meta: new Map(), data: new Map(), files: new Map() }; let dbp;
   const open = () => dbp ||= new Promise((ok, no) => {
-    const r = indexedDB.open('trame', 2);
+    const r = indexedDB.open('trame', 2); /* ancien nom de l'application, gardé pour retrouver les documents déjà enregistrés */
     r.onupgradeneeded = () => { const d = r.result; for (const n of [...d.objectStoreNames]) d.deleteObjectStore(n); d.createObjectStore('meta', { keyPath: 'id' }); d.createObjectStore('data'); d.createObjectStore('files'); };
     r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = r.onblocked = () => no(r.error);
   });
@@ -102,18 +111,25 @@ T.store = (() => {
 })();
 
 /* ---------- Toasts ---------- */
-T.toast = (msg, bad) => { const box = document.getElementById('toasts'); while (box.children.length > 1) box.firstChild.remove(); const t = T.el('div', { class: 'toast' + (bad ? ' bad' : ''), role: 'status', text: msg }); box.append(t); setTimeout(() => t.remove(), bad ? 6500 : 3200); };
+/* act facultatif : {label, run} ajoute un bouton au message */
+T.toast = (msg, bad, act) => { const box = document.getElementById('toasts'); while (box.children.length > 1) box.firstChild.remove(); const t = T.el('div', { class: 'toast' + (bad ? ' bad' : ''), role: 'status', text: msg }); if (act) t.append(T.el('button', { type: 'button', text: act.label, onclick: () => { t.remove(); act.run(); } })); box.append(t); setTimeout(() => t.remove(), act ? 9000 : bad ? 6500 : 3200); };
 
 /* ---------- Popovers et menus ---------- */
 const pops = [];
-T.closePops = (from = 0) => { while (pops.length > from) { const p = pops.pop(); p.el.remove(); p.anchor?.setAttribute?.('aria-expanded', 'false'); p.onclose?.(); } };
+T.closePops = (from = 0) => { while (pops.length > from) { const p = pops.pop(); p.el.remove(); p.scrim?.remove(); if (p.under) p.under.hidden = false; p.anchor?.setAttribute?.('aria-expanded', 'false'); p.onclose?.(); } };
 /* anchor : Element ou {x,y}. Renvoie une fonction close. Ne vole pas le focus (la sélection du document est conservée). */
-T.popover = (anchor, content, { onclose, sub = false, cls = '' } = {}) => {
+T.popover = (anchor, content, { onclose, sub = false, cls = '', title } = {}) => {
   const lvl = sub ? pops.length : 0, same = pops[lvl]?.anchor === anchor && anchor.nodeType;
   T.closePops(lvl);
   if (same) return () => { };
   const el = T.el('div', { class: 'pop ' + cls }, content);
   el.addEventListener('mousedown', e => { if (!e.target.closest('input,textarea,select,[contenteditable]')) e.preventDefault(); });
+  if (T.m) { /* téléphone : feuille en bas de l'écran ; un sous-menu remplace la feuille et propose un retour */
+    const name = title || (anchor.nodeType ? (anchor.dataset.l || anchor.getAttribute('aria-label') || anchor.textContent).replace(/ \([^)]*\)$/, '') : ''), under = sub ? pops[lvl - 1]?.el : null, scrim = sub ? null : T.el('div', { class: 'scrim', onclick: () => T.closePops() });
+    el.classList.add('sheet'); el.prepend(T.el('header', {}, sub ? T.el('button', { type: 'button', class: 'x', 'aria-label': 'Retour', html: T.icon('chevron-left'), onclick: () => T.closePops(lvl) }) : null, T.el('span', { text: name }), T.el('button', { type: 'button', class: 'x', 'aria-label': 'Fermer', html: T.icon('x'), onclick: () => T.closePops() })));
+    if (under) under.hidden = true; if (scrim) document.body.append(scrim); document.body.append(el); anchor.setAttribute?.('aria-expanded', 'true');
+    const rec = { el, anchor, onclose, scrim, under }; pops.push(rec); return () => { const i = pops.indexOf(rec); if (i >= 0) T.closePops(i); };
+  }
   document.body.append(el);
   anchor.setAttribute?.('aria-expanded', 'true');
   const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y };
@@ -125,7 +141,7 @@ T.popover = (anchor, content, { onclose, sub = false, cls = '' } = {}) => {
   const rec = { el, anchor, onclose }; pops.push(rec);
   return () => { const i = pops.indexOf(rec); if (i >= 0) T.closePops(i); };
 };
-document.addEventListener('mousedown', e => { if (pops.length && !pops.some(p => p.el.contains(e.target) || p.anchor.contains?.(e.target))) T.closePops(); }, true);
+document.addEventListener('mousedown', e => { if (pops.length && !e.target.closest?.('.scrim') && !pops.some(p => p.el.contains(e.target) || p.anchor.contains?.(e.target))) T.closePops(); }, true);
 document.addEventListener('keydown', e => {
   if (!pops.length) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); T.closePops(pops.length - 1); return; }
@@ -136,7 +152,11 @@ document.addEventListener('keydown', e => {
     b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length]?.focus();
   }
 }, true);
-addEventListener('resize', () => T.closePops());
+/* Sur téléphone, l'ouverture du clavier change la hauteur : elle ne doit pas fermer la feuille qui contient le champ. */
+let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW || !T.tc) T.closePops(); lastW = innerWidth; });
+/* Ferme ce qui est ouvert au-dessus du document (touche Retour du téléphone). Renvoie false s'il n'y avait rien. */
+const dlgs = [];
+T.back = () => { if (pops.length) { T.closePops(pops.length - 1); return true; } if (dlgs.length) { dlgs[dlgs.length - 1](); return true; } return false; };
 /* items : [{label,icon,key,run,checked,disabled,style,items:[sous-menu]} | '-' | {title}] */
 T.menuEl = (items, done) => {
   const m = T.el('div', { class: 'menu', role: 'menu' });
@@ -174,9 +194,9 @@ T.currentTheme = () => T.theme(T.apps[T.shell?.app]?.themeId?.());
 T.dialog = ({ title, body, actions = [{ label: 'Fermer' }], width, onclose }) => {
   T.closePops();
   const back = document.activeElement, veil = T.el('div', { class: 'veil' });
-  const close = () => { if (!veil.isConnected) return; T.closePops(); veil.remove(); onclose?.(); back?.focus?.({ preventScroll: true }); };
+  const close = () => { if (!veil.isConnected) return; T.closePops(); veil.remove(); dlgs.splice(dlgs.indexOf(close), 1); onclose?.(); back?.focus?.({ preventScroll: true }); };
   const b = T.el('div', { class: 'body' }); typeof body === 'string' ? b.innerHTML = body : b.append(body);
-  const d = T.el('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+  const d = T.el('div', { class: 'dlg', role: 'dialog', tabindex: '-1', 'aria-modal': 'true', 'aria-label': title },
     T.el('header', {}, T.el('span', { text: title }), T.el('button', { class: 'x', type: 'button', 'aria-label': 'Fermer', html: T.icon('x'), onclick: close })), b,
     actions.length ? T.el('footer', {}, actions.map(a => T.el('button', { type: 'button', class: 'btn' + (a.primary ? ' pri' : ''), text: a.label, onclick: async () => { if (await a.run?.() !== false) close(); } }))) : null);
   if (width) d.style.setProperty('--w', width + 'px');
@@ -184,8 +204,10 @@ T.dialog = ({ title, body, actions = [{ label: 'Fermer' }], width, onclose }) =>
   veil.addEventListener('mousedown', e => { if (e.target === veil) close(); });
   veil.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); else if (e.key === 'Enter' && e.target.matches('input:not([data-noenter])')) { e.preventDefault(); d.querySelector('.btn.pri')?.click(); }
     else if (e.key === 'Tab') { const f = [...d.querySelectorAll('button,input,select,textarea,[tabindex="0"]')].filter(x => !x.disabled && x.offsetParent); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } });
-  document.body.append(veil);
-  (b.querySelector('input,textarea,select,button') || d.querySelector('.btn.pri') || d.querySelector('button')).focus(); if (b.querySelector('input')?.select && document.activeElement.type === 'text') document.activeElement.select();
+  document.body.append(veil); dlgs.push(close);
+  /* Tactile : pas de clavier imposé, sauf si le dialogue ne demande qu'une chose. */
+  if (T.tc && b.querySelectorAll('input:not([type=checkbox]):not([type=file]),textarea,select').length !== 1) d.focus({ preventScroll: true });
+  else (b.querySelector('input,textarea,select,button') || d.querySelector('.btn.pri') || d.querySelector('button')).focus(); if (b.querySelector('input')?.select && document.activeElement.type === 'text') document.activeElement.select();
   return close;
 };
 /* fields : [{id,label,type:'text|number|select|check|textarea|color|url|date',value,options:[{value,label}|str],min,max,step,half}] */
@@ -212,6 +234,14 @@ T.download = (data, filename) => {
   const a = T.el('a', { href: URL.createObjectURL(data instanceof Blob ? data : new Blob([data])), download: filename });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
 };
+/* Envoie un fichier à une autre application par la feuille de partage du système (mail, WhatsApp, Discord, Messenger...).
+   Renvoie 'ok', 'annule', 'attente' (le navigateur exige un nouvel appui) ou 'non' (partage ou format refusé). */
+T.canShareFiles = (() => { try { return !!navigator.canShare?.({ files: [new File(['%PDF'], 'a.pdf', { type: 'application/pdf' })] }); } catch { return false; } })();
+T.shareFile = async (blob, name, mime) => {
+  const files = [new File([blob], name, { type: mime })], live = navigator.userActivation?.isActive;
+  try { if (!navigator.canShare?.({ files })) return 'non'; await navigator.share({ files, title: name }); return 'ok'; }
+  catch (e) { console.warn(e); return e.name === 'AbortError' ? 'annule' : e.name === 'NotAllowedError' && !live ? 'attente' : 'non'; }
+};
 /* Charge un script ou une feuille de style locale une seule fois (fonctionne en file://). */
 const loaded = {};
 T.load = src => loaded[src] || (loaded[src] = new Promise((ok, no) => {
@@ -224,7 +254,7 @@ T.zipBlob = (z, mime) => z.generateAsync({ type: 'blob', mimeType: mime, compres
 /* Rend la main au navigateur pendant un long traitement. */
 T.pause = () => new Promise(r => setTimeout(r, 0));
 T.safeName = n => (String(n || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim() || 'Sans titre').slice(0, 120);
-T.pickFile = (accept, multiple) => new Promise(res => { const i = T.el('input', { type: 'file', accept, style: { display: 'none' } }); i.multiple = !!multiple; i.onchange = () => { res(multiple ? [...i.files] : i.files[0]); i.remove(); }; i.oncancel = () => { res(multiple ? [] : null); i.remove(); }; document.body.append(i); i.click(); });
+T.pickFile = (accept, multiple, camera) => new Promise(res => { const i = T.el('input', { type: 'file', accept, style: { display: 'none' } }); i.multiple = !!multiple; if (camera) i.setAttribute('capture', 'environment'); i.onchange = () => { res(multiple ? [...i.files] : i.files[0]); i.remove(); }; i.oncancel = () => { res(multiple ? [] : null); i.remove(); }; document.body.append(i); i.click(); });
 T.readDataUrl = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(f); });
 /* Image choisie par la personne -> {src:dataURL png/jpeg/gif, w, h} (redimensionnée à 1280 px max, SVG/WebP convertis en PNG) */
 T.loadImage = async f => {

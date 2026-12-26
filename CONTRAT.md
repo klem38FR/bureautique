@@ -1,4 +1,4 @@
-# Trame - contrat commun aux trois outils
+# Bureautique - contrat commun aux trois outils
 
 Suite bureautique **hors ligne**, ouverte en `file://` depuis un dossier (index.html). Interface en français. Un seul outil en mémoire à la fois.
 
@@ -58,4 +58,10 @@ Sécurité : tout texte venu d'un fichier passe par textContent ou T.esc avant i
 `tools/t.mjs` : `import {open,close,shot,blob} from '../tools/t.mjs'`. Lancer un seul navigateur à la fois (2 coeurs partagés par trois agents). Valider les fichiers produits : `soffice --headless -env:UserInstallation=file:///tmp/lo-<id> --convert-to pdf`, puis pdftoppm et REGARDER l'image ; relire avec python-docx/openpyxl/python-pptx ; ouvrir aussi un fichier créé par ces bibliothèques. Tester à 1024x480, avec un gros document et `cpu:12` (CPU ralenti 12x) en mesurant la latence. Ne jamais appuyer sur un test qui passe sans avoir vérifié à l'écran.
 
 ## Ajouts (module PDF et PWA)
-Trame est UN logiciel à quatre modules : Texte, Calcul, Diapo, PDF. Il tourne en `file://` ET en https comme PWA (sw.js met tout en cache). `T.store.list()` ne renvoie que les métadonnées ; `T.store.putFile/getFile(docId, nom, blob)` garde les gros binaires immuables hors de la copie automatique.
+Bureautique est UN logiciel à quatre modules : Texte, Calcul, Diapo, PDF. Il tourne en `file://` ET en https comme PWA (sw.js met tout en cache). `T.store.list()` ne renvoie que les métadonnées ; `T.store.putFile/getFile(docId, nom, blob)` garde les gros binaires immuables hors de la copie automatique.
+
+## Ajouts (téléphone, partage, numérisation)
+- `T.m` (largeur de 700 px au plus) et `T.tc` (pointeur tactile), classes `m` et `tc` sur `<html>`. Sur téléphone : barre haute de 48 px (menu, nom, annuler, rétablir, partager, enregistrer), puis en bas état, ligne d'outils défilante et onglets. Le bouton à droite des outils ouvre tous les outils de l'onglet avec leur nom (`label`, sinon `tip` jusqu'au premier « : »). `T.popover`/`T.menu` deviennent des feuilles, `T.dialog` se cale en bas.
+- Cibles tactiles d'au moins 44 px, champs à 16 px. Un appui choisit, un glissement fait défiler ; seul l'objet déjà choisi se déplace au doigt. Un outil peut fournir `abort()` : geste en cours abandonné quand un second doigt se pose (le pincement est géré par le châssis).
+- `T.shareDoc(ext)` et `T.shareFile(blob, nom, mime)` : partage système. `T.scan(fichiers?)` : numérisation (`js/scan.js`), pages reçues par `T.apps.pdf.addScans`.
+- L'application s'appelait Trame : la base IndexedDB `trame`, les clés `trame*`, l'identifiant de thème `trame` et la lecture des styles « Trame » dans les fichiers Office sont gardés pour ne perdre aucun document.

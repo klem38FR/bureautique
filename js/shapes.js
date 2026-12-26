@@ -1,4 +1,4 @@
-/* Trame - formes partagées. id = géométrie prédéfinie OOXML (a:prstGeom prst). path(w,h) -> attribut d d'un <path>. open = trait seul. */
+/* Bureautique - formes partagées. id = géométrie prédéfinie OOXML (a:prstGeom prst). path(w,h) -> attribut d d'un <path>. open = trait seul. */
 {
 const poly = pts => (w, h) => 'M' + pts.map(([x, y]) => `${+(x * w).toFixed(2)} ${+(y * h).toFixed(2)}`).join('L') + 'Z';
 const star = (n, r) => { const p = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, k = i % 2 ? r : 1; p.push([.5 + .5 * k * Math.cos(a), .5 + .5 * k * Math.sin(a)]); } return poly(p); };

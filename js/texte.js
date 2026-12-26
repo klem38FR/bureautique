@@ -1,4 +1,4 @@
-/* Trame - Texte : traitement de texte.
+/* Bureautique - Texte : traitement de texte.
    Modèle : le DOM est le document. Blocs de premier niveau = <p class="style">, <table>, <div data-o="toc">.
    Dans un paragraphe : texte, <span style> non imbriqués, <a>, <sup>/<sub>, objets (img, [data-o]). Un saut de ligne est un "\n".
    Toute opération autre que la frappe simple passe par une liste de « runs » {t|o, f:format, a:lien}, puis fill(). */
@@ -566,7 +566,7 @@ const mk = (icon, k, tip, key) => ({ icon, tip, key, active: () => !!cf(k), run:
 const app = {
   id: 'texte', root: null, zoom: 1,
   formats: [{ ext: 'docx', label: 'Document Word', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }, { ext: 'html', label: 'Page web autonome', mime: 'text/html' }, { ext: 'txt', label: 'Texte brut', mime: 'text/plain' }, { ext: 'md', label: 'Markdown', mime: 'text/markdown' }],
-  setZoom, fit: () => setZoom(Math.min(2, (scroll.clientWidth - 24) / geo().W)), themeId: () => M.theme,
+  setZoom, fit: () => { if (!T.m) return setZoom(Math.min(2, (scroll.clientWidth - 24) / geo().W)); /* téléphone : on cadre sur le texte, sans les marges de la page */ const g = geo(), w = g.W - g.l - g.r + 24; setZoom(Math.min(1.2, scroll.clientWidth / w)); scroll.scrollLeft = 12 + (g.l - 12) * zoom; }, themeId: () => M.theme,
   ribbon: [
     { id: 'home', label: 'Accueil', groups: [
       { label: 'Presse-papiers', controls: [{ icon: 'clipboard-paste', tip: 'Coller', key: 'Ctrl+V', run: () => pasteBtn() }, { icon: 'scissors', tip: 'Couper', key: 'Ctrl+X', run: () => copyBtn(true) }, { icon: 'copy', tip: 'Copier', key: 'Ctrl+C', run: () => copyBtn() }, { icon: 'paintbrush', tip: 'Reproduire la mise en forme', key: 'Ctrl+Maj+C', active: () => !!painter, run: paintFmt }] },

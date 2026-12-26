@@ -1,4 +1,4 @@
-# Trame
+# Bureautique
 
 Suite bureautique légère, en français, qui fonctionne **hors ligne** dans le navigateur. Un seul logiciel, quatre modules :
 
@@ -7,9 +7,17 @@ Suite bureautique légère, en français, qui fonctionne **hors ligne** dans le 
 | Texte | docx, html, txt, md | docx, html, txt, md, PDF (impression) |
 | Calcul | xlsx, csv, tsv | xlsx, csv, PDF (impression) |
 | Diapo | pptx | pptx, png, PDF (impression) |
-| PDF | pdf | pdf, txt, png |
+| PDF | pdf, photos à numériser | pdf, txt, png |
 
 Vos documents ne quittent pas votre ordinateur : il n'y a ni compte, ni serveur, ni statistiques.
+
+## Numériser
+
+« Numériser » (accueil, menu Fichier, ou PDF > Pages) transforme une photo ou une image en page PDF. Les bords de la feuille sont trouvés automatiquement ; les quatre angles et les quatre côtés se déplacent au doigt ou à la souris, avec une loupe et un réglage au pixel. La page est redressée, puis rendue au choix : Document (ombres effacées), Photo, Gris, Noir et blanc. Le traitement se fait sur l'appareil.
+
+## Sur téléphone
+
+Les onglets et les outils sont en bas, les menus s'ouvrent en feuilles, deux doigts zooment. « Partager » envoie le document à une autre application (mail, WhatsApp, Discord, Messenger...) par la feuille de partage du système : il faut l'adresse en https. Chrome n'accepte d'y passer que certains formats, dont pdf, txt, html, csv et png ; pour docx, xlsx et pptx, l'application propose de télécharger le fichier afin de le joindre à la main.
 
 ## Utiliser
 

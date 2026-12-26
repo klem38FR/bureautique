@@ -1,4 +1,4 @@
-/* Trame Calcul */
+/* Bureautique Calcul */
 .app.calcul{display:flex;flex-direction:column;background:var(--panel)}
 .calcul .ca-fb{display:flex;align-items:flex-start;height:27px;flex:none;border-bottom:1px solid var(--line);position:relative;z-index:6;background:var(--panel)}
 .calcul .ca-name{width:92px;height:26px;border:0;border-right:1px solid var(--line);padding:0 8px;background:none;flex:none;outline:0}
@@ -60,3 +60,9 @@
 .ca-pg{position:relative;break-after:page;overflow:hidden}.ca-pg:last-child{break-after:auto}
 .ca-pg table{border-collapse:collapse;table-layout:fixed}.ca-pg td{padding:0 3px;overflow:hidden;white-space:nowrap;vertical-align:bottom;font-family:Calibri,Carlito,sans-serif;font-size:inherit;line-height:1.24}
 .ca-pg .ob{position:absolute}.ca-pg .ob svg,.ca-pg .ob img{width:100%;height:100%;display:block}.ca-pg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.tc .calcul .ca-cv{touch-action:none}.tc .calcul .ca-sv,.tc .calcul .ca-sh{visibility:hidden;pointer-events:none}.tc .calcul .ca-sh{position:absolute;bottom:0}
+.tc .calcul .ca-fb,.tc .calcul .ca-fw{height:44px}.tc .calcul .ca-name{height:43px;width:76px;font-size:16px}.tc .calcul .ca-fb .c{height:43px}
+.tc .calcul .ca-fi,.tc .calcul .ca-fp{height:43px;font-size:16px;line-height:22px;padding:10px 8px}.tc .calcul .ca-fi:focus,.tc .calcul .ca-fw:focus-within .ca-fp{height:86px}
+.tc .calcul .ca-tb{height:42px}.tc .calcul .ca-tb .c{height:41px;min-width:42px}.tc .calcul .ca-tabs{height:41px;overflow-x:auto;scrollbar-width:none}.tc .calcul .ca-tabs button{height:41px;padding:0 16px}
+.tc .calcul .ca-su{padding:9px 10px}.tc .calcul .ca-o i{width:18px;height:18px}.m .ca-two{grid-template-columns:1fr}
+.sheet .ca-fm{width:auto;padding:0 6px}

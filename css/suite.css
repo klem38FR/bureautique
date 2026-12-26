@@ -1,4 +1,4 @@
-/* Trame - système commun. Aplats, aucune ombre floue ni animation : pensé pour un processeur Atom et un écran 1024x600. */
+/* Bureautique - système commun. Aplats, aucune ombre floue ni animation : pensé pour un processeur Atom et un écran 1024x600. */
 :root{--bg:#e6eae8;--panel:#fff;--panel2:#f3f6f5;--line:#cfd6d3;--ink:#17211e;--ink2:#52605b;--hover:#e6ecea;--app:#17302b;--soft:#dfe8e5;--bad:#a3241c;
 --ui:"Segoe UI",Tahoma,Carlito,sans-serif}
 [data-app=texte]{--app:#3046c8;--soft:#e0e5fa}[data-app=calcul]{--app:#08746b;--soft:#d9eeeb}[data-app=diapo]{--app:#b83c22;--soft:#fae3dd}[data-app=pdf]{--app:#74306b;--soft:#f1dfee}
@@ -11,14 +11,15 @@ button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:2px solid var(--app);outline-offset:-2px}
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 [hidden]{display:none!important}
-#suite{height:100%;display:flex;flex-direction:column}
+#suite{height:var(--vh,100%);display:flex;flex-direction:column}
 /* Une seule barre : menu Fichier, onglets, nom, enregistrer */
 #bar{background:var(--app);color:#fff;display:flex;align-items:stretch;height:32px;flex:none;padding:0 4px}
-#bar>button,#bar .tabs button{padding:0 9px;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+#bar>button,.tabs button{padding:0 9px;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
 #bar button:hover:not(:disabled){background:rgba(255,255,255,.18)}
 #bar :focus-visible{outline-color:#fff}
-#bar .tabs{display:flex;overflow:hidden;flex:0 1 auto}
-#bar .tabs button[aria-selected=true]{background:var(--panel);color:var(--app);font-weight:600}
+#nav{display:none}
+.tabs{display:flex;overflow:hidden;flex:0 1 auto}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--app);font-weight:600}
 #docname{flex:1 1 60px;max-width:260px;margin:4px 0 4px auto;background:none;border:1px solid transparent;border-radius:3px;padding:0 6px;text-align:right;text-overflow:ellipsis}
 #docname:hover{border-color:rgba(255,255,255,.5)}#docname:focus{background:#fff;color:#17211e;outline:0}
 #save{background:#fff;color:var(--app);font-weight:600;margin:4px 2px 4px 6px;border-radius:3px}
@@ -100,6 +101,83 @@ textarea.in{height:auto;padding:6px 8px;resize:vertical}
 .rec{display:flex;align-items:center;border-bottom:1px solid var(--line)}.rec:hover{background:var(--hover)}
 .rec>button:first-child{flex:1;display:flex;gap:10px;align-items:center;text-align:left;min-height:32px;padding:0 6px}
 .rec svg.i{color:var(--app)}.rec b{font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rec time{color:var(--ink2);font-size:12px}
+#home .quick,#home .mod{display:none}
+.toast button{margin-left:12px;color:#fff;font-weight:600;text-decoration:underline;pointer-events:auto}
 @media(max-width:760px){#docname{max-width:110px}#home .top>div{padding:14px}#home .cols ul{padding:8px 4px}#pane{position:absolute;right:0;top:0;bottom:0;z-index:20}}
-@media(max-width:560px){#home .top,#home .cols{display:block}#home .top p{min-height:0}}
-@media print{html,body{height:auto;overflow:visible;background:#fff}#bar,#tools,#status,#pane,#home,.pop,.veil,#toasts{display:none!important}#suite,#main,#stage,.app{display:block!important;position:static!important;overflow:visible!important;height:auto!important}}
+/* ---------- Écran tactile : cibles d'au moins 44 px, champs à 16 px (sinon l'iPhone agrandit la page) ---------- */
+.tc body{font-size:15px;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.tc button,.tc #tools,.tc #bar,.tc .pop{touch-action:manipulation}
+.tc #stage{touch-action:pan-x pan-y;-webkit-touch-callout:none}
+.tc svg.i{width:20px;height:20px}
+.tc #bar{height:48px}.tc #bar>button{min-width:44px;justify-content:center}
+.tc #docname{font-size:16px}
+.tc #tools{height:50px}.tc .c{height:44px;min-width:44px}.tc .c .car{width:12px;height:12px}.tc .split .c+.c{min-width:26px}
+.tc .sel{height:38px;font-size:15px}.tc .sel>input{font-size:16px}
+.tc #status{height:34px;font-size:13px}.tc #status button,.tc #status .items>*{line-height:33px;padding:0 9px}
+.tc .menu button{min-height:46px;padding:4px 12px;gap:12px}.tc .menu kbd{display:none}.tc .menu h4{margin:10px 12px 4px;font-size:13px}
+.tc .menu button:hover:not(:disabled){background:none}.tc .menu button:active:not(:disabled),.tc .c:active:not(:disabled){background:var(--hover)}.tc .menu button.on{background:var(--soft)}
+.tc .btn{height:44px;padding:0 16px}.tc .x{width:44px;height:44px}
+.tc .in{height:44px;font-size:16px}.tc textarea.in{height:auto}.tc .f{font-size:14px;margin-bottom:12px}.tc .f.chk{min-height:44px;font-size:15px}.tc .f.chk input{width:20px;height:20px}
+.tc .pal .g{gap:3px}.tc .pal .g button{height:30px}.tc .pal label,.tc .pal>button{min-height:44px}
+.tc .rec>button:first-child{min-height:50px}.tc #home .cols button{padding:11px 10px}
+.tc #toasts{bottom:46px}.tc .toast{padding:12px 16px;font-size:15px}
+.tc .note{font-size:13px}
+/* ---------- Téléphone : document en haut, outils et onglets sous le pouce, menus en feuilles ---------- */
+.m #file{width:48px}.m #file span{display:none}
+.m #docname{max-width:none;margin:5px 0;text-align:left;font-weight:600;padding:0 4px}
+.m #save{margin:6px 4px 6px 6px;width:44px}
+.m #tools{order:2;border:0;border-top:1px solid var(--line);padding:0}
+.m .trow{display:flex;align-items:center;flex:1;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;padding:0 4px}
+.m .trow::-webkit-scrollbar,.m #nav .tabs::-webkit-scrollbar{display:none}
+.m .trow .c{touch-action:pan-x}
+.m .more{height:100%;width:50px;margin:0;border-left:1px solid var(--line);border-radius:0;color:var(--app)}
+.m #toasts{bottom:136px;right:10px;justify-items:center}
+.m #status{order:1;padding:0}.m #status .zb{display:none}
+.tc #status .items button[data-go]{background:var(--app);color:#fff;border-radius:14px;line-height:26px;padding:0 14px;margin:4px 4px;font-weight:600}
+.m #nav{display:block;order:3;background:var(--app);color:#fff;flex:none}
+.m #nav .tabs{height:44px;overflow-x:auto;scrollbar-width:none}
+.m #nav .tabs button{flex:1 0 auto;justify-content:center;padding:0 14px;font-size:15px;touch-action:pan-x}
+.m #nav .tabs button[aria-selected=true]{box-shadow:none}
+.m #pane{position:absolute;left:0;right:0;bottom:0;width:auto;height:58%;z-index:20;border:0;border-top:2px solid var(--app)}
+.m #pane header{padding:0 0 0 14px}
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(11,18,16,.45);z-index:89}
+.pop.sheet{left:0;right:0;bottom:0;top:auto;max-width:none;max-height:75%;border:0;border-radius:12px 12px 0 0;padding:0 6px 8px;overscroll-behavior:contain}
+.sheet>header{position:sticky;top:0;z-index:2;background:var(--panel);display:flex;align-items:center;height:48px;margin:0 -6px 4px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px}
+.sheet>header span{flex:1;padding-left:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sheet>header .x+span{padding-left:0}
+.sheet .menu button{min-height:48px;font-size:16px}
+.sheet .menu button.on svg{flex:none}
+.sheet .pal{width:auto;padding:4px 8px}.sheet .pal .g button{height:32px}
+.sheet .g button{min-width:0}
+/* Tous les outils d'un onglet, avec leur nom */
+.sheet .all .grp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:none;padding:6px 4px 10px;align-items:stretch}
+.sheet .all .grp::before{grid-column:1/-1;font-size:13px}
+.sheet .all .c{flex-direction:column;height:auto;min-height:62px;gap:5px;padding:8px 2px 6px;white-space:normal;position:relative;justify-content:flex-start}
+.sheet .all .c>span{display:none}
+.sheet .all .c::after{content:attr(data-l);position:static;background:none;height:auto;font-size:12px;line-height:1.2;text-align:center;overflow-wrap:break-word;max-width:100%}
+.sheet .all .colr{border-bottom:3px solid var(--v,transparent)}
+.sheet .all .c .car{position:absolute;right:6px;top:12px}
+.sheet .all .split{display:contents}.sheet .all .split .c+.c .car{position:static;width:20px;height:20px}
+.sheet .all .split .c+.c::after{content:"Options"}
+.sheet .all .sel{grid-column:span 2;width:auto!important;height:46px;align-self:center}
+.sheet .all .sel::before{content:attr(data-l);color:var(--ink2);font-size:13px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
+/* Dialogues : pleine largeur, en bas */
+.m .veil{padding:0;align-items:flex-end}
+.m .dlg{width:100%;max-height:92%;border-radius:12px 12px 0 0}
+.m .dlg header{padding:4px 4px 0 16px;font-size:17px}
+.m .dlg footer{padding:10px 16px 14px}.m .dlg footer .btn{flex:1;justify-content:center}
+.m .dlg:focus{outline:0}
+/* Accueil du téléphone */
+.m #home .quick{display:block;padding:14px 16px 16px;background:#17302b;color:#fff}
+.m #home h1{margin:0 0 12px;font-size:24px;font-weight:600}
+.m #home .quick>div{display:flex;gap:10px}.m #home .quick .btn{flex:1;height:52px;justify-content:center;padding:0 8px;font-size:15px;color:#17211e}
+.m #home .quick .pri{background:#fff;border-color:#fff;color:#17302b}
+.m #home .quick .btn:not(.pri){background:none;color:#fff;border-color:rgba(255,255,255,.7)}
+.m #home .top{display:grid;grid-template-columns:1fr 1fr}
+.m #home .top>div{padding:12px}
+.m #home .top h2{font-size:22px;margin-bottom:10px}.m #home .top p{display:none}
+.m #home .top .btn{display:flex;width:100%;justify-content:center;margin:0 0 8px}.m #home .top .btn.alt:not(.mod){display:none}.m #home .top .btn.mod{margin:0}
+.m #home .cols{display:none}
+.m #home h3{margin:18px 16px 4px}.m #home .recs{margin:0 10px 20px}
+/* Peu de hauteur (clavier ouvert) : la barre d'état s'efface */
+@media(max-height:480px){.m #status{display:none}.m #bar{height:44px}.m #nav .tabs{height:38px}.m #tools{height:46px}.m #home .top h2{margin-bottom:6px}}
+@media print{html,body{height:auto;overflow:visible;background:#fff}#bar,#tools,#nav,#status,#pane,#home,.pop,.scrim,.veil,.scan,#toasts{display:none!important}#suite,#main,#stage,.app{display:block!important;position:static!important;overflow:visible!important;height:auto!important}}
